@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Institutional / product enquiries (illuma.law)
+    url: https://www.illuma.law/
+    about: Request institutional access or ask product questions through illuma.law
+  - name: Security vulnerability reporting
+    url: https://github.com/illuma-law/.github/blob/main/SECURITY.md
+    about: Report security vulnerabilities privately — never open a public issue

@@ -1,0 +1,29 @@
+name: Feature request
+description: Propose an improvement or addition
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the use case clearly. **Keep client documents, confidential data, and credentials out of public issues.**
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: What problem or workflow gap does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: How should it work and what compatibility or check impact would it have?
+    validations:
+      required: true
+  - type: checkboxes
+    id: confidentiality
+    attributes:
+      label: Confidentiality check
+      options:
+        - label: I confirm this request contains no confidential client evidence, credentials, or tokens.
+          required: true

@@ -1,0 +1,61 @@
+name: Validate community files
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install PyYAML
+        run: python3 -m pip install --break-system-packages pyyaml
+      - name: Validate YAML templates and Markdown community files
+        run: |
+          python3 - <<'PY'
+          import glob, pathlib, re, yaml
+
+          templates = sorted(glob.glob(".github/ISSUE_TEMPLATE/*.yml"))
+          assert len(templates) == 3, f"expected 3 templates, found {templates}"
+          for path in templates:
+              data = yaml.safe_load(pathlib.Path(path).read_text(encoding="utf-8"))
+              assert isinstance(data, dict), f"{path} must be a YAML mapping"
+              if not path.endswith("config.yml"):
+                  assert "labels" not in data, f"{path} must not assume destination repository labels"
+                  assert data.get("name") and data.get("description") and data.get("body"), f"{path} missing required form keys"
+
+          profile = pathlib.Path("profile/README.md").read_text(encoding="utf-8")
+          for required in [
+              "See the record. Cite the law.",
+              "LUMINOUS GIANT - UNIPESSOAL LDA",
+              "Miguel Enes",
+              "Amélia Gonçalves",
+              "Matosinhos, Portugal",
+              "## For legal institutions",
+              "## For developers",
+              "https://www.illuma.law/",
+              "info@illuma.law",
+              "lerd-actions-runner",
+          ]:
+              assert required in profile, f"profile/README.md missing: {required}"
+
+          for md in sorted(glob.glob("**/*.md", recursive=True)):
+              text = pathlib.Path(md).read_text(encoding="utf-8")
+              assert "security@illuma.law" not in text and "conduct@illuma.law" not in text, f"{md} uses unconfigured mailbox"
+              for target in re.findall(r"!?\[[^\]]*\]\(([^)#]+)\)", text):
+                  if "://" in target or target.startswith("mailto:"):
+                      continue
+                  resolved = (pathlib.Path(md).parent / target).resolve()
+                  assert resolved.exists(), f"{md}: broken relative target {target}"
+
+          print(f"Validated {len(templates)} YAML files and all Markdown links")
+          PY
