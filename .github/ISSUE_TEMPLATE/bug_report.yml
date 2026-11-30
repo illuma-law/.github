@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a bug with a minimal synthetic reproduction
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. **Never paste confidential client evidence, private documents, API keys, or runner tokens into a public issue.**
+  - type: input
+    id: environment
+    attributes:
+      label: Version / Environment
+      description: Commit SHA, release tag, OS, container runtime, or tool versions relevant to this repository.
+      placeholder: e.g., main (commit abc1234), Ubuntu 24.04, Podman 5.x
+    validations:
+      required: true
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected and actual behavior
+      description: What you expected to happen versus what actually happened.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Synthetic reproduction
+      description: Minimal synthetic steps or fixture to reproduce the behavior.
+      placeholder: |
+        1. Run ...
+        2. Observe ...
+    validations:
+      required: true
+  - type: checkboxes
+    id: confidentiality
+    attributes:
+      label: Confidentiality check
+      options:
+        - label: I confirm this report uses synthetic examples only and contains no confidential client evidence, credentials, or tokens.
+          required: true
